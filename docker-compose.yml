@@ -1,0 +1,137 @@
+services:
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    container_name: ecomm-dynamodb
+    command: -jar DynamoDBLocal.jar -sharedDb -inMemory
+    ports:
+      - '8001:8000'
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -s http://localhost:8000 > /dev/null 2>&1; [ $$? -ne 7 ]']
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  lambda-list-products:
+    build:
+      context: .
+      dockerfile: Dockerfile.lambda
+    container_name: ecomm-lambda-list-products
+    command: handler.listProducts
+    ports:
+      - '9001:8080'
+    environment: &lambda-env
+      DOCKER_MODE: 'true'
+      DYNAMODB_ENDPOINT: http://dynamodb-local:8000
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      JWT_SECRET: ${JWT_SECRET:-supersecretkey-change-in-production}
+      TABLE_NAME: ${TABLE_NAME:-ecomm}
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
+
+  lambda-search-products:
+    build:
+      context: .
+      dockerfile: Dockerfile.lambda
+    container_name: ecomm-lambda-search-products
+    command: handler.searchProducts
+    ports:
+      - '9002:8080'
+    environment: *lambda-env
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
+
+  lambda-list-orders:
+    build:
+      context: .
+      dockerfile: Dockerfile.lambda
+    container_name: ecomm-lambda-list-orders
+    command: handler.listOrders
+    ports:
+      - '9003:8080'
+    environment: *lambda-env
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
+
+  lambda-place-order:
+    build:
+      context: .
+      dockerfile: Dockerfile.lambda
+    container_name: ecomm-lambda-place-order
+    command: handler.placeOrder
+    ports:
+      - '9004:8080'
+    environment: *lambda-env
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
+
+  lambda-list-merchants:
+    build:
+      context: .
+      dockerfile: Dockerfile.lambda
+    container_name: ecomm-lambda-list-merchants
+    command: handler.listMerchants
+    ports:
+      - '9005:8080'
+    environment: *lambda-env
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
+
+  lambda-get-merchant:
+    build:
+      context: .
+      dockerfile: Dockerfile.lambda
+    container_name: ecomm-lambda-get-merchant
+    command: handler.getMerchant
+    ports:
+      - '9006:8080'
+    environment: *lambda-env
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
+
+  lambda-suspend-merchant:
+    build:
+      context: .
+      dockerfile: Dockerfile.lambda
+    container_name: ecomm-lambda-suspend-merchant
+    command: handler.suspendMerchant
+    ports:
+      - '9007:8080'
+    environment: *lambda-env
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
+
+  lambda-order-summary:
+    build:
+      context: .
+      dockerfile: Dockerfile.lambda
+    container_name: ecomm-lambda-order-summary
+    command: handler.orderSummary
+    ports:
+      - '9008:8080'
+    environment: *lambda-env
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
+
+  lambda-top-products:
+    build:
+      context: .
+      dockerfile: Dockerfile.lambda
+    container_name: ecomm-lambda-top-products
+    command: handler.topProducts
+    ports:
+      - '9009:8080'
+    environment: *lambda-env
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy
