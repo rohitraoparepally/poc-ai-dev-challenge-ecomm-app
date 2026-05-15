@@ -2,6 +2,17 @@
 
 A merchant marketplace built with Node.js, TypeScript, AWS Lambda, DynamoDB, and a React + Vite + Tailwind UI.
 
+## Run mode policy
+
+**Always run with `DOCKER_MODE=true` (the default in `.env.example`).** Docker mode invokes the real Lambda runtime via RIE containers against DynamoDB Local and is the only mode that faithfully mirrors production behavior. Only fall back to `DOCKER_MODE=false` when Docker cannot be installed or started on the current machine (e.g. CI without Docker-in-Docker, a locked-down environment, or a confirmed Docker Desktop failure that cannot be resolved).
+
+| Situation | Use |
+|---|---|
+| Docker is installed and running | `DOCKER_MODE=true` (default) |
+| Docker is unavailable or broken after troubleshooting | `DOCKER_MODE=false` (fallback) |
+
+> **Note for AI agents:** **Never switch to `DOCKER_MODE=false` without explicit confirmation from a human.** Do not flip this flag for convenience (e.g. to avoid `pnpm docker:build` time, container startup, or port conflicts). If Docker appears broken, diagnose and report the issue to the user, then wait for the user to explicitly approve falling back to `DOCKER_MODE=false`. Do not edit `.env` or set the variable in-process on your own.
+
 ## Prerequisites
 
 - **Node.js 22+**
@@ -219,9 +230,9 @@ pnpm docker:build  # rebuild all Lambda Docker images after code changes
 pnpm docker:stop   # stop all containers
 ```
 
-## No-Docker mode
+## No-Docker mode (fallback only)
 
-Fallback for environments where Docker isn't available. Set `DOCKER_MODE=false` in `.env` and the gateway will invoke handlers in-process instead of via Lambda containers, backed by an in-memory DynamoDB shim persisted to `data/ecomm.json`.
+Use this **only** when Docker cannot run on your machine.
 
 ```bash
 cp .env.example .env
