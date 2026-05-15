@@ -1,0 +1,21 @@
+# CODEOWNERS for poc-ai-dev-challenge-ecomm-app
+#
+# Order matters: later patterns override earlier ones for matching files.
+# See https://docs.github.com/en/repositories/managing-your-repositories-settings-and-customizations/customizing-your-repository/about-code-owners
+
+# Default owner for everything in the repo
+*                           @helloextend/post-purchase-approvers
+
+# DevX-owned files (build, CI, package management, workflows)
+/.github/                   @extend-devx-service
+/.github/workflows/         @extend-devx-service
+/package.json               @extend-devx-service
+/pnpm-lock.yaml             @extend-devx-service
+/pnpm-workspace.yaml        @extend-devx-service
+/Dockerfile.lambda          @extend-devx-service
+/docker-compose.yml         @extend-devx-service
+/tsconfig.json              @extend-devx-service
+/.npmrc                     @extend-devx-service
+
+# CODEOWNERS itself should be reviewed by both groups
+/.github/CODEOWNERS         @helloextend/post-purchase-approvers @extend-devx-service
