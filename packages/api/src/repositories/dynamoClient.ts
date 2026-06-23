@@ -1,13 +1,9 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb'
-import { MemoryDocClient } from './memoryDocClient'
 
 export interface DocClient {
   send(cmd: any): Promise<any>
-  flush?(): Promise<void>
 }
-
-const dockerMode = process.env.DOCKER_MODE !== 'false'
 
 function buildDynamoClient(): DocClient {
   const raw = new DynamoDBClient({
@@ -23,6 +19,6 @@ function buildDynamoClient(): DocClient {
   })
 }
 
-export const docClient: DocClient = dockerMode ? buildDynamoClient() : new MemoryDocClient()
+export const docClient: DocClient = buildDynamoClient()
 
 export const TABLE_NAME = process.env.TABLE_NAME ?? 'ecomm'

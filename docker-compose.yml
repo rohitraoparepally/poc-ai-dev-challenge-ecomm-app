@@ -21,7 +21,6 @@ services:
     ports:
       - '9001:8080'
     environment: &lambda-env
-      DOCKER_MODE: 'true'
       DYNAMODB_ENDPOINT: http://dynamodb-local:8000
       AWS_REGION: us-east-1
       AWS_ACCESS_KEY_ID: local

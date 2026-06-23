@@ -4,10 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "tsx gateway/server.ts",
-    "dev:nodocker": "cross-env DOCKER_MODE=false tsx gateway/server.ts",
     "build": "pnpm --filter api build",
     "seed": "tsx scripts/seed.ts",
-    "seed:nodocker": "cross-env DOCKER_MODE=false tsx scripts/seed.ts",
     "generate-token": "tsx scripts/generate-tokens.ts",
     "test": "pnpm -r test",
     "docker:start": "docker compose up -d",
@@ -27,7 +25,6 @@
     "@types/express": "^4.17.21",
     "@types/node": "^22.0.0",
     "concurrently": "^9.2.1",
-    "cross-env": "^7.0.3",
     "express": "^4.19.2",
     "tsx": "^4.15.7",
     "typescript": "^5.5.3"

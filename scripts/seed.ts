@@ -3,7 +3,6 @@ import { PutCommand, GetCommand } from "@aws-sdk/lib-dynamodb"
 import { randomUUID } from "crypto"
 import "dotenv/config"
 
-const DOCKER_MODE = process.env.DOCKER_MODE !== "false"
 const ENDPOINT = process.env.DYNAMODB_ENDPOINT ?? "http://localhost:8000"
 const TABLE_NAME = process.env.TABLE_NAME ?? "ecomm"
 
@@ -219,9 +218,7 @@ async function markSeeded(): Promise<void> {
 }
 
 async function seed(): Promise<void> {
-  if (DOCKER_MODE) {
-    await createTable()
-  }
+  await createTable()
 
   if (await isAlreadySeeded()) {
     console.log("Data already seeded — skipping")
@@ -330,12 +327,7 @@ async function seed(): Promise<void> {
   MERCHANTS.forEach((m) => console.log(`  ${m.id} — ${m.name}`))
 }
 
-seed()
-  .then(async () => {
-    await raw.flush?.()
-  })
-  .catch(async (err) => {
-    console.error("Seed failed:", err)
-    await raw.flush?.()
-    process.exit(1)
-  })
+seed().catch((err) => {
+  console.error("Seed failed:", err)
+  process.exit(1)
+})

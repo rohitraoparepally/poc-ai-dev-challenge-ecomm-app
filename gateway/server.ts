@@ -1,11 +1,9 @@
 import express, { Request, Response } from 'express'
-import type { APIGatewayProxyEvent, APIGatewayProxyHandler, APIGatewayProxyResult, Context } from 'aws-lambda'
-import * as handlers from '../packages/api/src/handlers'
+import type { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda'
 
 const app = express()
 const PORT = process.env.GATEWAY_PORT ?? 3000
 
-const DOCKER = process.env.DOCKER_MODE !== 'false'
 const RIE_BASE = process.env.RIE_BASE ?? 'http://localhost'
 
 const LAMBDA_PORTS: Record<string, number> = {
@@ -18,18 +16,6 @@ const LAMBDA_PORTS: Record<string, number> = {
   'POST /admin/merchants/:id/suspend': 9007,
   'GET /reports/orders/summary':       9008,
   'GET /reports/products/top':         9009,
-}
-
-const LAMBDA_HANDLERS: Record<string, APIGatewayProxyHandler> = {
-  'GET /merchant/:id/products/search': handlers.searchProducts,
-  'GET /merchant/:id/products':        handlers.listProducts,
-  'GET /merchant/:id/orders':          handlers.listOrders,
-  'POST /merchant/:id/order':          handlers.placeOrder,
-  'GET /admin/merchants/:id':          handlers.getMerchant,
-  'GET /admin/merchants':              handlers.listMerchants,
-  'POST /admin/merchants/:id/suspend': handlers.suspendMerchant,
-  'GET /reports/orders/summary':       handlers.orderSummary,
-  'GET /reports/products/top':         handlers.topProducts,
 }
 
 app.use(express.json())
@@ -58,10 +44,10 @@ async function invoke(req: Request, res: Response, routeKey: string): Promise<vo
     requestContext: { resourcePath: req.route?.path ?? req.path } as APIGatewayProxyEvent['requestContext'],
   } as APIGatewayProxyEvent
 
+  const port = LAMBDA_PORTS[routeKey]
+
   try {
-    const lambdaResult = DOCKER
-      ? await invokeViaRie(event, LAMBDA_PORTS[routeKey])
-      : await invokeInProcess(event, LAMBDA_HANDLERS[routeKey])
+    const lambdaResult = await invokeViaRie(event, port)
 
     const status = lambdaResult.statusCode ?? 200
     for (const [key, value] of Object.entries(lambdaResult.headers ?? {})) {
@@ -75,7 +61,12 @@ async function invoke(req: Request, res: Response, routeKey: string): Promise<vo
 
     res.status(status).json(parsed)
   } catch (err) {
-    res.status(502).json({ error: 'Lambda invocation failed', detail: String(err) })
+    res.status(502).json({
+      error: 'Lambda invocation failed',
+      detail: `Could not reach the Lambda container for "${routeKey}" on ${RIE_BASE}:${port}. ` +
+        `Make sure the Docker stack is running (pnpm docker:start) and seeded (pnpm seed). ` +
+        `Underlying error: ${String(err)}`,
+    })
   }
 }
 
@@ -95,15 +86,6 @@ async function invokeViaRie(event: APIGatewayProxyEvent, port: number): Promise<
   return (await rieResponse.json()) as APIGatewayProxyResult
 }
 
-async function invokeInProcess(
-  event: APIGatewayProxyEvent,
-  handler: APIGatewayProxyHandler,
-): Promise<APIGatewayProxyResult> {
-  const result = await handler(event, {} as Context, () => {})
-  if (!result) throw new Error('Handler returned no result')
-  return result
-}
-
 app.listen(PORT, () => {
-  console.log(`Gateway listening on http://localhost:${PORT} (mode: ${DOCKER ? 'docker/RIE' : 'in-process'})`)
+  console.log(`Gateway listening on http://localhost:${PORT} (docker/RIE)`)
 })
