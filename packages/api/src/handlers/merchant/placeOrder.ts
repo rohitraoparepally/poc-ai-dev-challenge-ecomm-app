@@ -1,7 +1,8 @@
 import { APIGatewayProxyHandler } from 'aws-lambda'
-import { verifyJwt } from '../../middleware/auth'
+import { verifyJwt, isAdmin } from '../../middleware/auth'
+import { checkRateLimit, RATE_LIMIT_COSTS } from '../../middleware/rateLimiter'
 import { placeOrder } from '../../services/orderService'
-import { created, unauthorized, badRequest, notFound, internalError } from '../../util/response'
+import { created, unauthorized, badRequest, notFound, internalError, tooManyRequests } from '../../util/response'
 import { PlaceOrderBody } from '../../types/domain'
 
 export const handler: APIGatewayProxyHandler = async (event) => {
@@ -9,6 +10,16 @@ export const handler: APIGatewayProxyHandler = async (event) => {
   if (!authResult.ok) return unauthorized(authResult.error)
 
   const merchantId = event.pathParameters?.id ?? ''
+
+  if (!isAdmin(authResult.payload)) {
+    const rateLimit = await checkRateLimit(merchantId, RATE_LIMIT_COSTS.placeOrder)
+    if (!rateLimit.allowed) {
+      return tooManyRequests('Rate limit exceeded', {
+        creditsRemaining: rateLimit.remaining,
+        resetAt: rateLimit.resetAt,
+      })
+    }
+  }
 
   let body: PlaceOrderBody
   try {

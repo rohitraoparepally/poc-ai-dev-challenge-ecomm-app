@@ -36,6 +36,15 @@ export const notFound = (message: string): APIGatewayProxyResult => ({
   body: json({ error: message }),
 })
 
+export const tooManyRequests = (
+  message: string,
+  details?: Record<string, unknown>,
+): APIGatewayProxyResult => ({
+  statusCode: 429,
+  headers,
+  body: json({ error: message, ...details }),
+})
+
 export const internalError = (message: string): APIGatewayProxyResult => ({
   statusCode: 500,
   headers,

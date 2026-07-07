@@ -134,3 +134,16 @@ services:
     depends_on:
       dynamodb-local:
         condition: service_healthy
+
+  lambda-merchant-usage:
+    build:
+      context: .
+      dockerfile: Dockerfile.lambda
+    container_name: ecomm-lambda-merchant-usage
+    command: handler.merchantUsage
+    ports:
+      - '9010:8080'
+    environment: *lambda-env
+    depends_on:
+      dynamodb-local:
+        condition: service_healthy

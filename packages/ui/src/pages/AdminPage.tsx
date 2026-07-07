@@ -3,9 +3,10 @@ import { useAuth } from '../auth/useAuth'
 import { apiGet } from '../api/client'
 import MerchantTable from '../components/MerchantTable'
 import ReportsSummary from '../components/ReportsSummary'
+import CreditUsageTable from '../components/CreditUsageTable'
 import { useTheme } from '../theme/useTheme'
 
-type Tab = 'merchants' | 'reports'
+type Tab = 'merchants' | 'usage' | 'reports'
 
 interface Merchant {
   merchantId: string
@@ -47,7 +48,7 @@ export default function AdminPage() {
           <span className="font-bold text-gray-800 dark:text-zinc-100">
             ecomm-app <span className="text-xs text-indigo-500 font-normal ml-1">admin</span>
           </span>
-          {(['merchants', 'reports'] as Tab[]).map((t) => (
+          {(['merchants', 'usage', 'reports'] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -89,6 +90,13 @@ export default function AdminPage() {
             ) : (
               <MerchantTable merchants={merchants} onRefresh={loadMerchants} />
             )}
+          </>
+        )}
+
+        {tab === 'usage' && (
+          <>
+            <h2 className="text-lg font-semibold text-gray-800 dark:text-zinc-100 mb-4">Credit Usage</h2>
+            <CreditUsageTable />
           </>
         )}
 

@@ -11,6 +11,7 @@ const LAMBDA_PORTS: Record<string, number> = {
   'GET /merchant/:id/products':        9001,
   'GET /merchant/:id/orders':          9003,
   'POST /merchant/:id/order':          9004,
+  'GET /admin/merchants/usage':        9010,
   'GET /admin/merchants/:id':          9006,
   'GET /admin/merchants':              9005,
   'POST /admin/merchants/:id/suspend': 9007,
@@ -25,6 +26,7 @@ app.get('/merchant/:id/products',        (req, res) => invoke(req, res, 'GET /me
 app.get('/merchant/:id/orders',          (req, res) => invoke(req, res, 'GET /merchant/:id/orders'))
 app.post('/merchant/:id/order',          (req, res) => invoke(req, res, 'POST /merchant/:id/order'))
 app.get('/admin/merchants',              (req, res) => invoke(req, res, 'GET /admin/merchants'))
+app.get('/admin/merchants/usage',        (req, res) => invoke(req, res, 'GET /admin/merchants/usage'))
 app.get('/admin/merchants/:id',          (req, res) => invoke(req, res, 'GET /admin/merchants/:id'))
 app.post('/admin/merchants/:id/suspend', (req, res) => invoke(req, res, 'POST /admin/merchants/:id/suspend'))
 app.get('/reports/orders/summary',       (req, res) => invoke(req, res, 'GET /reports/orders/summary'))

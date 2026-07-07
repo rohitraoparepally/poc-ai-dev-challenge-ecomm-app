@@ -1,0 +1,4 @@
+services:
+  dynamodb-local:
+    security_opt:
+      - seccomp:unconfined
